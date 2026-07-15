@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Write",
+      "Edit",
+      "Replace",
+      "Read",
+      "Glob",
+      "Grep",
+      "LS",
+      "Bash",
+      "Bash(*)",
+      "WebFetch",
+      "WebFetch(*)",
+      "WebSearch"
+    ]
+  }
+}

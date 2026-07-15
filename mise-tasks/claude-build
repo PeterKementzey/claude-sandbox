@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+#MISE description="Build Docker image for Claude CLI sandbox"
+docker build \
+  --build-arg CLAUDE_UID=$(id -u) \
+  --build-arg CLAUDE_GID=$(id -g) \
+  --no-cache \
+  -t claude-code:latest \
+  -f Dockerfile.claude .

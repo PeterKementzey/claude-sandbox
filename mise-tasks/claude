@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+#MISE description="Run the Claude CLI in sandbox"
+docker run --rm -it \
+  --user $(id -u):$(id -g) \
+  --group-add 0 \
+  --add-host=host.docker.internal:host-gateway \
+  -v /Users/peterkementzey/claude-vandebron:/claude -e CLAUDE_CONFIG_DIR=/claude \
+  -v /Users/peterkementzey/.docker/run/docker.sock:/var/run/docker.sock \
+  -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
+  -e GH_PACKAGES_USERNAME \
+  -e GH_PACKAGES_TOKEN \
+  -v /Users/peterkementzey/IdeaProjects/Vandebron:/Vandebron \
+  claude-code:latest \
+  --dangerously-skip-permissions
