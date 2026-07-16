@@ -1,14 +1,19 @@
 #!/usr/bin/env sh
 #MISE description="Run the Claude CLI in sandbox"
+PROJECT_DIR="${MISE_ORIGINAL_CWD:-$PWD}"
+PROJECT_NAME=$(basename "$PROJECT_DIR")
+CLAUDE_CONFIG_HOST_DIR="$HOME/.claude-sandbox/$PROJECT_NAME"
+mkdir -p "$CLAUDE_CONFIG_HOST_DIR"
+
 docker run --rm -it \
   --user $(id -u):$(id -g) \
   --group-add 0 \
   --add-host=host.docker.internal:host-gateway \
-  -v /Users/peterkementzey/claude-vandebron:/claude -e CLAUDE_CONFIG_DIR=/claude \
+  -v "$CLAUDE_CONFIG_HOST_DIR":/claude -e CLAUDE_CONFIG_DIR=/claude \
   -v /Users/peterkementzey/.docker/run/docker.sock:/var/run/docker.sock \
   -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
   -e GH_PACKAGES_USERNAME \
   -e GH_PACKAGES_TOKEN \
-  -v /Users/peterkementzey/IdeaProjects/Vandebron:/Vandebron \
-  claude-code:latest \
+  -v "$PROJECT_DIR":/workspace \
+  claude-code:"$PROJECT_NAME" \
   --dangerously-skip-permissions

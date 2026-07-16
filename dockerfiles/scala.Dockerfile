@@ -21,7 +21,7 @@ USER claude
 ENV HOME=/home/claude
 ENV PATH=/home/claude/.local/bin:$PATH
 
-WORKDIR /Vandebron
+WORKDIR /workspace
 
 # Install Claude code for the claude user
 RUN curl -fsSL https://claude.ai/install.sh | bash

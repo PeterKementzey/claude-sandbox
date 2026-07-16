@@ -1,8 +1,22 @@
 #!/usr/bin/env sh
 #MISE description="Build Docker image for Claude CLI sandbox"
+PROJECT_DIR="${MISE_ORIGINAL_CWD:-$PWD}"
+PROJECT_NAME=$(basename "$PROJECT_DIR")
+
+if [ -z "$CLAUDE_DOCKERFILE" ]; then
+  echo "CLAUDE_DOCKERFILE is not set. Set it to the path of the Dockerfile to build (e.g. in mise.toml)." >&2
+  exit 1
+fi
+
+BUILD_CONTEXT=$(dirname "$CLAUDE_DOCKERFILE")
+
+echo "Building Docker image for Claude CLI sandbox with project name: $PROJECT_NAME"
+echo "Using Dockerfile: $CLAUDE_DOCKERFILE with build context: $BUILD_CONTEXT"
+
 docker build \
   --build-arg CLAUDE_UID=$(id -u) \
   --build-arg CLAUDE_GID=$(id -g) \
   --no-cache \
-  -t claude-code:latest \
-  -f Dockerfile.claude .
+  -t claude-code:"$PROJECT_NAME" \
+  -f "$CLAUDE_DOCKERFILE" \
+  "$BUILD_CONTEXT"
