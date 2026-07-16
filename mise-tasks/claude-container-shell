@@ -12,6 +12,12 @@ IMAGE_NAME=$(basename "$CLAUDE_DOCKERFILE" .Dockerfile)
 CLAUDE_CONFIG_HOST_DIR="$HOME/.claude-sandbox"
 mkdir -p "$CLAUDE_CONFIG_HOST_DIR"
 
+echo "Starting /bin/sh in Claude sandbox: 
+Project directory: $PROJECT_DIR
+Project name: $PROJECT_NAME
+Dockerfile: $CLAUDE_DOCKERFILE
+Image name: $IMAGE_NAME\n\n"
+
 docker run --rm -it \
   --user $(id -u):$(id -g) \
   --group-add 0 \

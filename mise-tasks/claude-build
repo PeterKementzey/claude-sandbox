@@ -9,8 +9,8 @@ fi
 IMAGE_NAME=$(basename "$CLAUDE_DOCKERFILE" .Dockerfile)
 BUILD_CONTEXT=$(dirname "$CLAUDE_DOCKERFILE")
 
-echo "Building Docker image for Claude CLI sandbox: claude-code:$IMAGE_NAME"
-echo "Using Dockerfile: $CLAUDE_DOCKERFILE with build context: $BUILD_CONTEXT"
+echo "Building Docker image for Claude CLI sandbox: claude-code:$IMAGE_NAME
+Using Dockerfile: $CLAUDE_DOCKERFILE with build context: $BUILD_CONTEXT\n\n"
 
 docker build \
   --build-arg CLAUDE_UID=$(id -u) \
