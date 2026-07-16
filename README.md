@@ -4,9 +4,9 @@ Shared mise tasks for running Claude Code in a Docker sandbox with docker-out-of
 
 ## How it works
 
-The mise tasks defined in this project create a Docker image per Dockerfile (the image name is the Dockerfile's basename, e.g. `scala.Dockerfile` → `claude-code:scala`). Every repo pointing at the same Dockerfile shares that one image. Then you can run Claude Code in a container from that image, with the current working directory mounted into the container at `/workspace/$PROJECT_NAME`, and a config folder (to persist login, etc) is mounted from `~/.claude-sandbox/$IMAGE_NAME`.
+The mise tasks defined in this project create a Docker image per Dockerfile (the image name is the Dockerfile's basename, e.g. `scala.Dockerfile` → `claude-code:scala`). Every repo pointing at the same Dockerfile shares that one image. Then you can run Claude Code in a container from that image, with the current working directory mounted into the container at `/workspace/$PROJECT_NAME`, and a single config folder (to persist login, etc) is mounted from `~/.claude-sandbox`.
 
-Because the config is keyed off the image (not the project) and each repo is mounted at its own `/workspace/$PROJECT_NAME` path, all projects on the same image share a single login while Claude Code still tracks per-project state by path — so you only log in once per Dockerfile.
+Because that one config is shared across all images and projects, while each repo is mounted at its own `/workspace/$PROJECT_NAME` path, you log in just once and Claude Code still tracks per-project state by path. That per-path keying also means containers can run concurrently against the shared config without clobbering each other's state.
 
 ## Usage
 
