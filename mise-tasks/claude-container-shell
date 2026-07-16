@@ -1,8 +1,15 @@
 #!/usr/bin/env sh
 #MISE description="Run interactive shell in the Claude CLI sandbox container"
+
+if [ -z "$CLAUDE_DOCKERFILE" ]; then
+  echo "CLAUDE_DOCKERFILE is not set. Set it to the path of the Dockerfile to build (e.g. in mise.toml)." >&2
+  exit 1
+fi
+
 PROJECT_DIR="${MISE_ORIGINAL_CWD:-$PWD}"
 PROJECT_NAME=$(basename "$PROJECT_DIR")
-CLAUDE_CONFIG_HOST_DIR="$HOME/.claude-sandbox/$PROJECT_NAME"
+IMAGE_NAME=$(basename "$CLAUDE_DOCKERFILE" .Dockerfile)
+CLAUDE_CONFIG_HOST_DIR="$HOME/.claude-sandbox/$IMAGE_NAME"
 mkdir -p "$CLAUDE_CONFIG_HOST_DIR"
 
 docker run --rm -it \
@@ -14,6 +21,7 @@ docker run --rm -it \
   -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
   -e GH_PACKAGES_USERNAME \
   -e GH_PACKAGES_TOKEN \
-  -v "$PROJECT_DIR":/workspace \
+  -v "$PROJECT_DIR":/workspace/"$PROJECT_NAME" \
+  -w /workspace/"$PROJECT_NAME" \
   --entrypoint /bin/sh \
-  claude-code:"$PROJECT_NAME"
+  claude-code:"$IMAGE_NAME"

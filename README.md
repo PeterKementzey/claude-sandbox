@@ -1,18 +1,28 @@
-# claude-container
+# Claude Sandbox
 
-Shared mise tasks for running Claude Code in a Docker sandbox with docker-out-of-docker support (for testcontainers).
+Shared mise tasks for running Claude Code in a Docker sandbox with docker-out-of-docker support (for testcontainers). Tested on macOS. I recommend to use Ghostty terminal because the default Apple terminal does not support some standard APIs that Claude uses.
+
+## How it works
+
+The mise tasks defined in this project create a Docker image per Dockerfile (the image name is the Dockerfile's basename, e.g. `scala.Dockerfile` → `claude-code:scala`). Every repo pointing at the same Dockerfile shares that one image. Then you can run Claude Code in a container from that image, with the current working directory mounted into the container at `/workspace/$PROJECT_NAME`, and a config folder (to persist login, etc) is mounted from `~/.claude-sandbox/$IMAGE_NAME`.
+
+Because the config is keyed off the image (not the project) and each repo is mounted at its own `/workspace/$PROJECT_NAME` path, all projects on the same image share a single login while Claude Code still tracks per-project state by path — so you only log in once per Dockerfile.
 
 ## Usage
 
-Point mise to these tasks in the consuming repo's `mise.toml` or in your global `mise.toml` and set the required env variable:
+Point mise to these tasks in the consuming repo's `mise.toml` or in your global `mise.toml` and set the required env variable for the Dockerfile. For example:
+
+*mise.toml*
 
 ```toml
+# replace $REPO_ROOT with the actual path of your copy of the repo
 task_config.includes = [
-    "~/Programming/claude-container"
+    "$REPO_ROOT/claude-sandbox/mise-tasks"
 ]
 
-[env]
-CLAUDE_DOCKERFILE = "~/Programming/claude-container/dockerfiles/scala.Dockerfile"
+env.CLAUDE_DOCKERFILE = "$REPO_ROOT/claude-sandbox/dockerfiles/scala.Dockerfile"
+# if you create a custom image use this naming convention
+# for the Dockerfile ($BUILD_CONTEXT/image-name.Dockerfile)
 ```
 
 If you want mise to use tasks from other locations as well you need to include those folders as well. Please read more about it in the [mise docs (task-config-includes)](https://mise.jdx.dev/tasks/task-configuration.html#task-config-includes).
@@ -24,3 +34,7 @@ If you want mise to use tasks from other locations as well you need to include t
 - `mise run claude-build` — build the sandbox image
 - `mise run claude` — run Claude Code in the sandbox
 - `mise run claude-container-shell` — open a shell in the sandbox for debugging
+
+## Logging in
+
+Claude Code logs in via the browser. From the sandbox it's unable to open the browser, but (as the TUI suggests) you can press `c` to copy the login link and paste it into the browser.

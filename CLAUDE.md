@@ -23,16 +23,17 @@ This can point at a project-specific file, or at one file shared across multiple
 
 ## Tasks
 
-- `mise run claude-build` — Builds the Docker image from `$CLAUDE_DOCKERFILE`, tagged as `claude-code:<project-name>`.
+- `mise run claude-build` — Builds the Docker image from `$CLAUDE_DOCKERFILE`, tagged as `claude-code:<image-name>`.
 - `mise run claude` — Runs Claude Code inside the container with `--dangerously-skip-permissions`.
 - `mise run claude-container-shell` — Opens an interactive shell in the container for debugging.
 
 ## Conventions
 
-- **Project name**: derived from `basename "$MISE_ORIGINAL_CWD"` of the invoking repo. These are shared tasks pulled in via `task_config.includes`, so mise runs them with cwd set to the task's own `config_root`, not the consuming repo — `$MISE_ORIGINAL_CWD` (the directory mise was actually invoked from) is used instead of `$PWD` everywhere the invoking repo's path is needed.
-- **Image tag**: `claude-code:<project-name>` (one image per project, not shared).
-- **Dockerfile path**: `$CLAUDE_DOCKERFILE` env var, required — set it in the consuming repo's `mise.toml`, pointing at a project-specific or shared Dockerfile.
+- **Project name**: derived from `basename "$MISE_ORIGINAL_CWD"` of the invoking repo. These are shared tasks pulled in via `task_config.includes`, so mise runs them with cwd set to the task's own `config_root`, not the consuming repo — `$MISE_ORIGINAL_CWD` (the directory mise was actually invoked from) is used instead of `$PWD` everywhere the invoking repo's path is needed. Used only for the per-project workspace path inside the container.
+- **Image name**: derived from `basename "$CLAUDE_DOCKERFILE" .Dockerfile` (e.g. `scala.Dockerfile` → `scala`). Keyed off the Dockerfile, not the project, so every project pointing at the same Dockerfile shares one image and one Claude config.
+- **Image tag**: `claude-code:<image-name>` (one image per Dockerfile, shared across projects that use it).
+- **Dockerfile path**: `$CLAUDE_DOCKERFILE` env var, required by all tasks — set it in the consuming repo's `mise.toml`, pointing at a project-specific or shared Dockerfile.
 - **Build context**: the parent directory of `$CLAUDE_DOCKERFILE`, not the invoking repo — so a shared Dockerfile can't `COPY`/`ADD` files from the consuming repo.
-- **Claude config**: stored on host at `~/.claude-sandbox/<project-name>/`, mounted as `/claude` in the container.
-- **Workspace**: the repo root is mounted at `/workspace` inside the container.
+- **Claude config**: stored on host at `~/.claude-sandbox/<image-name>/`, mounted as `/claude` in the container. Shared by all projects on the same image, so you log in once per image rather than once per project.
+- **Workspace**: the repo root is mounted at `/workspace/<project-name>` inside the container, and Claude runs with that as its working directory. The per-project path keeps Claude Code's per-directory state distinct even though the config is shared.
 - **Docker socket**: mounted for docker-out-of-docker (testcontainers support).
