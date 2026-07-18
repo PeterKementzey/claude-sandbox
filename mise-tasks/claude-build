@@ -13,9 +13,6 @@ echo "Building Docker image for Claude CLI sandbox: claude-code:$IMAGE_NAME
 Using Dockerfile: $CLAUDE_DOCKERFILE with build context: $BUILD_CONTEXT\n\n"
 
 docker build \
-  --build-arg CLAUDE_UID=$(id -u) \
-  --build-arg CLAUDE_GID=$(id -g) \
-  --no-cache \
   -t claude-code:"$IMAGE_NAME" \
   -f "$CLAUDE_DOCKERFILE" \
   "$BUILD_CONTEXT"
